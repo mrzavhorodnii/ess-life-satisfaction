@@ -17,5 +17,8 @@ __pycache__/
 # Raw data
 raw/
 
+# Cleaned data
+output/
+
 # Jupyter Notebook
 .ipynb_checkpoints/
