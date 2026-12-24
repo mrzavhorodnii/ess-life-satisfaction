@@ -74,3 +74,28 @@ SELECT
     round(avg_satisfaction - avg(avg_satisfaction) OVER (), 2) as diff_from_avg
 FROM country_avg
 ORDER BY place;
+
+
+-- 6. Розрив за статком усередині країни
+
+WITH income_gap AS (
+    SELECT
+        c.country_name,
+        count(*) FILTER (WHERE r.income_feeling = 1 OR r.income_feeling = 2) as easy_cnt,
+        count(*) FILTER (WHERE r.income_feeling = 3 OR r.income_feeling = 4) as hard_cnt,
+        (sum(r.life_satisfaction * r.weight_country) FILTER (WHERE r.income_feeling = 1 OR r.income_feeling = 2) / sum(r.weight_country) FILTER (WHERE r.income_feeling = 1 OR r.income_feeling = 2))::numeric as avg_easy,
+        (sum(r.life_satisfaction * r.weight_country) FILTER (WHERE r.income_feeling = 3 OR r.income_feeling = 4) / sum(r.weight_country) FILTER (WHERE r.income_feeling = 3 OR r.income_feeling = 4))::numeric as avg_hard
+    FROM countries c
+    JOIN respondents r ON r.country_code = c.country_code
+    WHERE r.life_satisfaction IS NOT NULL
+    GROUP BY 1
+)
+SELECT
+    country_name,
+    easy_cnt,
+    hard_cnt,
+    round(avg_easy, 2) as avg_easy,
+    round(avg_hard, 2) as avg_hard,
+    round(avg_easy - avg_hard, 2) as gap
+FROM income_gap
+ORDER BY gap DESC;
