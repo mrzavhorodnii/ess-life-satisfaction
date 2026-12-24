@@ -55,3 +55,22 @@ FROM respondents
 WHERE life_satisfaction IS NOT NULL AND health IS NOT NULL
 GROUP BY health
 ORDER BY health;
+
+-- 5. Місце країни та відхилення від середнього
+
+WITH country_avg AS (
+    SELECT
+        c.country_name as country,
+        (sum(r.life_satisfaction * r.weight_country) / sum(r.weight_country))::numeric as avg_satisfaction
+    FROM countries c
+    JOIN respondents r ON r.country_code = c.country_code
+    WHERE r.life_satisfaction IS NOT NULL
+    GROUP BY country
+)
+SELECT
+    RANK() OVER (ORDER BY avg_satisfaction DESC) as place,
+    country,
+    round(avg_satisfaction, 2) as avg_satisfaction,
+    round(avg_satisfaction - avg(avg_satisfaction) OVER (), 2) as diff_from_avg
+FROM country_avg
+ORDER BY place;
