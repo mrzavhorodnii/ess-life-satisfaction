@@ -104,9 +104,9 @@ ORDER BY gap DESC;
 
 SELECT
     CASE
-        WHEN social_trust <= 3 THEN 'Low'
-        WHEN social_trust <= 6 THEN 'Medium'
-        WHEN social_trust <= 10 THEN 'High'
+        WHEN social_trust <= 3 THEN 'Low (0-3)'
+        WHEN social_trust <= 6 THEN 'Medium (4-6)'
+        WHEN social_trust <= 10 THEN 'High (7-10)'
     END AS trust_group,
     count(*) as respondents,
     round((sum(life_satisfaction * weight_europe) / sum(weight_europe))::numeric, 2) as avg_satisfaction
