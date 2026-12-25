@@ -99,3 +99,18 @@ SELECT
     round(avg_easy - avg_hard, 2) as gap
 FROM income_gap
 ORDER BY gap DESC;
+
+-- 7. Довіра до людей
+
+SELECT
+    CASE
+        WHEN social_trust <= 3 THEN 'Low'
+        WHEN social_trust <= 6 THEN 'Medium'
+        WHEN social_trust <= 10 THEN 'High'
+    END AS trust_group,
+    count(*) as respondents,
+    round((sum(life_satisfaction * weight_europe) / sum(weight_europe))::numeric, 2) as avg_satisfaction
+FROM respondents
+WHERE life_satisfaction IS NOT NULL AND social_trust IS NOT NULL
+GROUP BY trust_group
+ORDER BY min(social_trust)
